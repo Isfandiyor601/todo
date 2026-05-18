@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Todo — Vazifalar</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #0e0e10;
+      --surface:   #18181c;
+      --border:    #2a2a30;
+      --accent:    #c8f135;
+      --accent2:   #f1c835;
+      --text:      #f0f0ef;
+      --muted:     #6b6b72;
+      --done:      #3a3a42;
+      --radius:    14px;
+      --font-head: 'Syne', sans-serif;
+      --font-body: 'DM Sans', sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-body);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 48px 16px 80px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 560px;
+    }
+
+    /* ── Header ── */
+    header {
+      margin-bottom: 36px;
+      animation: fadeDown .5s ease both;
+    }
+    header .label {
+      font-family: var(--font-body);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    header h1 {
+      font-family: var(--font-head);
+      font-size: clamp(36px, 8vw, 56px);
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -.02em;
+    }
+    header h1 span { color: var(--accent); }
+
+    .stats {
+      display: flex;
+      gap: 24px;
+      margin-top: 14px;
+    }
+    .stat {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .stat-val {
+      font-family: var(--font-head);
+      font-size: 22px;
+      font-weight: 700;
+    }
+    .stat-lbl {
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+    #stat-done .stat-val { color: var(--accent); }
+
+    /* ── Input ── */
+    .add-box {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 28px;
+      animation: fadeDown .5s .1s ease both;
+    }
+    .add-box input {
+      flex: 1;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--text);
+      font-family: var(--font-body);
+      font-size: 15px;
+      padding: 14px 18px;
+      outline: none;
+      transition: border-color .2s;
+    }
+    .add-box input::placeholder { color: var(--muted); }
+    .add-box input:focus { border-color: var(--accent); }
+    .add-box button {
+      background: var(--accent);
+      border: none;
+      border-radius: var(--radius);
+      color: #0e0e10;
+      font-family: var(--font-head);
+      font-size: 22px;
+      font-weight: 700;
+      width: 52px;
+      cursor: pointer;
+      transition: transform .15s, background .15s;
+      flex-shrink: 0;
+    }
+    .add-box button:hover { background: #d8ff50; transform: scale(1.06); }
+    .add-box button:active { transform: scale(.97); }
+
+    /* ── Filters ── */
+    .filters {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 20px;
+      animation: fadeDown .5s .15s ease both;
+    }
+    .filter-btn {
+      background: none;
+      border: 1.5px solid var(--border);
+      border-radius: 30px;
+      color: var(--muted);
+      font-family: var(--font-body);
+      font-size: 13px;
+      padding: 6px 16px;
+      cursor: pointer;
+      transition: all .2s;
+    }
+    .filter-btn:hover { color: var(--text); border-color: var(--muted); }
+    .filter-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #0e0e10;
+      font-weight: 500;
+    }
+
+    /* ── List ── */
+    #todo-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      animation: fadeDown .5s .2s ease both;
+    }
+
+    .todo-item {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 16px;
+      transition: border-color .2s, opacity .3s;
+      animation: slideIn .3s ease both;
+    }
+    .todo-item:hover { border-color: #3e3e48; }
+    .todo-item.done { opacity: .55; }
+
+    /* custom checkbox */
+    .check-wrap {
+      position: relative;
+      width: 22px;
+      height: 22px;
+      flex-shrink: 0;
+    }
+    .check-wrap input { position: absolute; opacity: 0; width: 0; height: 0; }
+    .check-box {
+      width: 22px; height: 22px;
+      border: 2px solid var(--border);
+      border-radius: 6px;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+      transition: all .2s;
+    }
+    .check-wrap input:checked ~ .check-box {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+    .check-box svg { display: none; }
+    .check-wrap input:checked ~ .check-box svg { display: block; }
+
+    .todo-text {
+      flex: 1;
+      font-size: 15px;
+      font-weight: 400;
+      transition: color .2s;
+      word-break: break-word;
+    }
+    .todo-item.done .todo-text {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+
+    .del-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 18px;
+      padding: 4px 6px;
+      border-radius: 6px;
+      line-height: 1;
+      transition: color .2s, background .2s;
+      flex-shrink: 0;
+    }
+    .del-btn:hover { color: #ff6b6b; background: rgba(255,107,107,.1); }
+
+    /* ── Empty state ── */
+    .empty {
+      text-align: center;
+      padding: 48px 0;
+      color: var(--muted);
+      font-size: 14px;
+      display: none;
+    }
+    .empty.show { display: block; }
+    .empty-icon { font-size: 36px; margin-bottom: 10px; }
+
+    /* ── Clear done ── */
+    .bottom-bar {
+      margin-top: 20px;
+      display: flex;
+      justify-content: flex-end;
+    }
+    .clear-btn {
+      background: none;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      color: var(--muted);
+      font-family: var(--font-body);
+      font-size: 13px;
+      padding: 7px 14px;
+      cursor: pointer;
+      transition: all .2s;
+    }
+    .clear-btn:hover { color: #ff6b6b; border-color: #ff6b6b; }
+
+    /* ── Animations ── */
+    @keyframes fadeDown {
+      from { opacity: 0; transform: translateY(-12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <p class="label">Vazifalar ro'yxati</p>
+      <h1>Bugun<span>.</span></h1>
+      <div class="stats">
+        <div class="stat" id="stat-total">
+          <span class="stat-val">0</span>
+          <span class="stat-lbl">Jami</span>
+        </div>
+        <div class="stat" id="stat-done">
+          <span class="stat-val">0</span>
+          <span class="stat-lbl">Bajarildi</span>
+        </div>
+        <div class="stat" id="stat-left">
+          <span class="stat-val">0</span>
+          <span class="stat-lbl">Qoldi</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="add-box">
+      <input type="text" id="todo-input" placeholder="Yangi vazifa qo'shing..." maxlength="120" />
+      <button id="add-btn" title="Qo'shish">+</button>
+    </div>
+
+    <div class="filters">
+      <button class="filter-btn active" data-filter="all">Hammasi</button>
+      <button class="filter-btn" data-filter="active">Aktiv</button>
+      <button class="filter-btn" data-filter="done">Bajarilgan</button>
+    </div>
+
+    <ul id="todo-list"></ul>
+    <div class="empty" id="empty-state">
+      <div class="empty-icon">✦</div>
+      <p>Bu yerda hech narsa yo'q</p>
+    </div>
+
+    <div class="bottom-bar">
+      <button class="clear-btn" id="clear-done">Bajarilganlarni o'chirish</button>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
